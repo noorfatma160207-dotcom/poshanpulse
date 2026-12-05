@@ -18,8 +18,11 @@ from app.models.models import (
     FollowUp,
     GrowthAssessment,
     GrowthMeasurement,
+    MaternalBloodTest,
+    MCPCard,
     NutritionAssessment,
     User,
+    VaccinationRecord,
 )
 
 router = APIRouter(prefix="/api", tags=["Analytics & Demo Control"])
@@ -220,6 +223,22 @@ def get_dashboard_analytics(
         .all()
     )
 
+    mcp_cards = db.query(MCPCard).all()
+    mcp_card_ids = [m.id for m in mcp_cards]
+    child_vaccinations = (
+        db.query(VaccinationRecord)
+        .filter(
+            VaccinationRecord.mcp_card_id.in_(mcp_card_ids) if mcp_card_ids else False,
+            VaccinationRecord.beneficiary_type == "child",
+        )
+        .all()
+    )
+    maternal_tests = (
+        db.query(MaternalBloodTest)
+        .filter(MaternalBloodTest.mcp_card_id.in_(mcp_card_ids) if mcp_card_ids else False)
+        .all()
+    )
+
     return {
         "kpis": {
             "total_registered_children": total_children,
@@ -229,6 +248,16 @@ def get_dashboard_analytics(
             "nutrition_assessments_completed": len(nutrition_assessments),
             "pending_assessments": pending_assessments,
             "follow_ups_due": follow_ups_due,
+            "mcp_cards_count": len(mcp_cards),
+            "vaccines_given_count": sum(1 for v in child_vaccinations if v.status == "given"),
+            "vaccines_due_or_overdue_count": sum(1 for v in child_vaccinations if v.status in ("due", "overdue")),
+            "maternal_blood_flags_count": sum(
+                1
+                for t in maternal_tests
+                if t.bp_status == "high_bp_risk"
+                or t.diabetes_status != "normal"
+                or t.urine_test_status in ("proteinuria_risk", "glycosuria_risk", "abnormal")
+            ),
         },
         "charts": {
             "monthly_growth_activity": list(monthly_counts.values()),

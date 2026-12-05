@@ -148,6 +148,12 @@ class Child(Base):
     follow_ups: Mapped[list["FollowUp"]] = relationship(
         "FollowUp", back_populates="child", cascade="all, delete-orphan"
     )
+    mcp_card: Mapped["MCPCardRecord | None"] = relationship(
+        "MCPCardRecord", back_populates="child", uselist=False, cascade="all, delete-orphan"
+    )
+    mother_mcp_card: Mapped["MCPCard | None"] = relationship(
+        "MCPCard", back_populates="child", uselist=False
+    )
 
 
 class GrowthMeasurement(Base):
@@ -353,3 +359,232 @@ class SyncQueueRecord(Base):
     server_entity_id: Mapped[int | None] = mapped_column(Integer, nullable=True)
     resolution_note: Mapped[str] = mapped_column(Text, nullable=False, default="")
     created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+
+class MCPCard(Base):
+    __tablename__ = "mother_child_mcp_cards"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    mcp_uid: Mapped[str] = mapped_column(String(40), unique=True, nullable=False, index=True)
+    centre_id: Mapped[int] = mapped_column(ForeignKey("centres.id"), nullable=False, index=True)
+    child_id: Mapped[int | None] = mapped_column(
+        ForeignKey("children.id", ondelete="SET NULL"), unique=True, nullable=True, index=True
+    )
+
+    # Mother & Early Pregnancy Registration
+    mother_name: Mapped[str] = mapped_column(String(150), nullable=False)
+    mother_age: Mapped[int] = mapped_column(Integer, nullable=False, default=24)
+    mother_phone: Mapped[str] = mapped_column(String(30), nullable=False)
+    blood_group: Mapped[str] = mapped_column(String(16), nullable=False, default="O+")
+    mother_height_cm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    pre_pregnancy_weight_kg: Mapped[float | None] = mapped_column(Float, nullable=True)
+    lmp_date: Mapped[date] = mapped_column(Date, nullable=False)
+    edd_date: Mapped[date] = mapped_column(Date, nullable=False)
+    gravida: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    parity: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    miscarriages: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    previous_children_count: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    previous_children: Mapped[list[dict]] = mapped_column(JSON, nullable=False, default=list)
+    pregnancy_status: Mapped[str] = mapped_column(String(30), nullable=False, default="pregnant")  # pregnant | delivered | postnatal
+    high_risk_notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+
+    # Maternal Conditions & Medications (Iron & Calcium)
+    has_low_hemoglobin: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    has_bone_problem: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    iron_medication_provided: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    calcium_medication_provided: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+
+    # Child Nutrition & IYCF Milestones
+    breastfed_within_1hr: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    exclusive_breastfeeding_months: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    complementary_feeding_started: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    vitamin_a_doses_given: Mapped[int] = mapped_column(Integer, nullable=False, default=0)
+    ifa_syrup_active: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    nutrition_notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+
+    created_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+    centre: Mapped["Centre"] = relationship("Centre")
+    child: Mapped["Child | None"] = relationship("Child", back_populates="mother_mcp_card")
+    blood_tests: Mapped[list["MaternalBloodTest"]] = relationship(
+        "MaternalBloodTest", back_populates="mcp_card", cascade="all, delete-orphan"
+    )
+    vaccinations: Mapped[list["VaccinationRecord"]] = relationship(
+        "VaccinationRecord", back_populates="mcp_card", cascade="all, delete-orphan"
+    )
+
+
+class MaternalBloodTest(Base):
+    __tablename__ = "maternal_blood_tests"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    mcp_card_id: Mapped[int] = mapped_column(ForeignKey("mother_child_mcp_cards.id", ondelete="CASCADE"), nullable=False, index=True)
+    test_date: Mapped[date] = mapped_column(Date, nullable=False)
+    trimester: Mapped[int] = mapped_column(Integer, nullable=False, default=1)
+    bp_systolic: Mapped[int] = mapped_column(Integer, nullable=False, default=118)
+    bp_diastolic: Mapped[int] = mapped_column(Integer, nullable=False, default=76)
+    bp_status: Mapped[str] = mapped_column(String(40), nullable=False, default="normal")
+    glucose_test_type: Mapped[str] = mapped_column(String(30), nullable=False, default="2hr_ogtt_75g")
+    blood_glucose_mg_dl: Mapped[float] = mapped_column(Float, nullable=False)
+    diabetes_status: Mapped[str] = mapped_column(String(40), nullable=False)
+    urine_albumin: Mapped[str] = mapped_column(String(20), nullable=False, default="negative")
+    urine_sugar: Mapped[str] = mapped_column(String(20), nullable=False, default="negative")
+    urine_test_status: Mapped[str] = mapped_column(String(40), nullable=False, default="normal")
+    notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    recorded_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    mcp_card: Mapped["MCPCard"] = relationship("MCPCard", back_populates="blood_tests")
+    recorded_by: Mapped["User | None"] = relationship("User")
+
+
+class VaccinationRecord(Base):
+    __tablename__ = "vaccination_records"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    mcp_card_id: Mapped[int] = mapped_column(ForeignKey("mother_child_mcp_cards.id", ondelete="CASCADE"), nullable=False, index=True)
+    beneficiary_type: Mapped[str] = mapped_column(String(20), nullable=False)  # mother | child
+    vaccine_code: Mapped[str] = mapped_column(String(40), nullable=False)
+    vaccine_name: Mapped[str] = mapped_column(String(120), nullable=False)
+    protects_against: Mapped[str] = mapped_column(String(220), nullable=False, default="")
+    age_milestone: Mapped[str] = mapped_column(String(80), nullable=False, default="At Birth")
+    is_major: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    given_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="due")  # due | given | overdue | missed
+    batch_number: Mapped[str] = mapped_column(String(60), nullable=False, default="")
+    notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    recorded_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+    mcp_card: Mapped["MCPCard"] = relationship("MCPCard", back_populates="vaccinations")
+    recorded_by: Mapped["User | None"] = relationship("User")
+
+
+class MCPCardRecord(Base):
+    """Digital Mother and Child Protection (MCP) Card linked 1-to-1 with a registered child."""
+
+    __tablename__ = "mcp_cards"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    child_id: Mapped[int] = mapped_column(
+        ForeignKey("children.id", ondelete="CASCADE"), unique=True, nullable=False, index=True
+    )
+    mcp_card_number: Mapped[str] = mapped_column(String(40), unique=True, nullable=False, index=True)
+
+    # Maternal details
+    mother_name: Mapped[str] = mapped_column(String(160), nullable=False, default="")
+    mother_age_years: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    mother_blood_group: Mapped[str] = mapped_column(String(12), nullable=False, default="")
+    mother_phone: Mapped[str] = mapped_column(String(30), nullable=False, default="")
+    antenatal_visits_count: Mapped[int] = mapped_column(Integer, nullable=False, default=4)
+    tt_immunization_status: Mapped[str] = mapped_column(String(60), nullable=False, default="TT-1 & TT-2 Completed")
+    maternal_hb_g_dl: Mapped[float | None] = mapped_column(Float, nullable=True)
+    ifa_tablets_received: Mapped[int] = mapped_column(Integer, nullable=False, default=100)
+    maternal_risk_notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+
+    # Birth & neonatal details
+    birth_weight_kg: Mapped[float | None] = mapped_column(Float, nullable=True)
+    birth_length_cm: Mapped[float | None] = mapped_column(Float, nullable=True)
+    gestational_age_weeks: Mapped[int | None] = mapped_column(Integer, nullable=True)
+    delivery_type: Mapped[str] = mapped_column(String(30), nullable=False, default="normal")
+    place_of_birth: Mapped[str] = mapped_column(String(160), nullable=False, default="")
+    cry_at_birth: Mapped[str] = mapped_column(String(40), nullable=False, default="immediate")
+    early_breastfeeding_initiated: Mapped[bool] = mapped_column(Boolean, nullable=False, default=True)
+
+    # Counselling notes
+    counselling_notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+
+    created_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    updated_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+    child: Mapped["Child"] = relationship("Child", back_populates="mcp_card")
+    vaccinations: Mapped[list["MCPVaccination"]] = relationship(
+        "MCPVaccination", back_populates="mcp_card", cascade="all, delete-orphan"
+    )
+    checkups: Mapped[list["MCPHealthCheckup"]] = relationship(
+        "MCPHealthCheckup", back_populates="mcp_card", cascade="all, delete-orphan"
+    )
+    documents: Mapped[list["MCPDocument"]] = relationship(
+        "MCPDocument", back_populates="mcp_card", cascade="all, delete-orphan"
+    )
+
+
+class MCPVaccination(Base):
+    """Immunization schedule & dose history on the Digital MCP Card."""
+
+    __tablename__ = "mcp_vaccinations"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    mcp_card_id: Mapped[int] = mapped_column(
+        ForeignKey("mcp_cards.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    child_id: Mapped[int] = mapped_column(
+        ForeignKey("children.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    vaccine_name: Mapped[str] = mapped_column(String(80), nullable=False)
+    dose_label: Mapped[str] = mapped_column(String(60), nullable=False, default="")
+    due_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    administered_date: Mapped[date | None] = mapped_column(Date, nullable=True)
+    status: Mapped[str] = mapped_column(String(20), nullable=False, default="completed")
+    batch_number: Mapped[str] = mapped_column(String(60), nullable=False, default="")
+    administered_by: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    notes: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+    updated_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, onupdate=utcnow, nullable=False)
+
+    mcp_card: Mapped["MCPCardRecord"] = relationship("MCPCardRecord", back_populates="vaccinations")
+
+
+class MCPHealthCheckup(Base):
+    """Health check-up and maternal/child counselling visits on the Digital MCP Card."""
+
+    __tablename__ = "mcp_health_checkups"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    mcp_card_id: Mapped[int] = mapped_column(
+        ForeignKey("mcp_cards.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    child_id: Mapped[int] = mapped_column(
+        ForeignKey("children.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    checkup_date: Mapped[date] = mapped_column(Date, nullable=False)
+    visit_type: Mapped[str] = mapped_column(String(40), nullable=False, default="routine_awc")
+    temperature_c: Mapped[float | None] = mapped_column(Float, nullable=True)
+    findings: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    counselling_given: Mapped[str] = mapped_column(Text, nullable=False, default="")
+    vitamin_a_given: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    deworming_given: Mapped[bool] = mapped_column(Boolean, nullable=False, default=False)
+    recorded_by_name: Mapped[str] = mapped_column(String(120), nullable=False, default="")
+    created_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    mcp_card: Mapped["MCPCardRecord"] = relationship("MCPCardRecord", back_populates="checkups")
+
+
+class MCPDocument(Base):
+    """Securely stored uploaded MCP card images (JPG/JPEG/PNG)."""
+
+    __tablename__ = "mcp_documents"
+
+    id: Mapped[int] = mapped_column(Integer, primary_key=True, index=True)
+    mcp_card_id: Mapped[int] = mapped_column(
+        ForeignKey("mcp_cards.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    child_id: Mapped[int] = mapped_column(
+        ForeignKey("children.id", ondelete="CASCADE"), nullable=False, index=True
+    )
+    original_filename: Mapped[str] = mapped_column(String(255), nullable=False)
+    stored_filename: Mapped[str] = mapped_column(String(255), unique=True, nullable=False)
+    content_type: Mapped[str] = mapped_column(String(40), nullable=False)
+    file_size_bytes: Mapped[int] = mapped_column(Integer, nullable=False)
+    sha256_checksum: Mapped[str] = mapped_column(String(64), nullable=False)
+    caption: Mapped[str] = mapped_column(String(200), nullable=False, default="Uploaded MCP Card Image")
+    uploaded_by_user_id: Mapped[int | None] = mapped_column(ForeignKey("users.id"), nullable=True)
+    uploaded_at: Mapped[datetime] = mapped_column(DateTime(timezone=True), default=utcnow, nullable=False)
+
+    mcp_card: Mapped["MCPCardRecord"] = relationship("MCPCardRecord", back_populates="documents")

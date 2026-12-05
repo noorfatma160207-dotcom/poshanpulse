@@ -265,3 +265,151 @@ class SyncMutation(BaseModel):
 
 class SyncBatchRequest(BaseModel):
     mutations: list[SyncMutation]
+
+
+class PreviousChildInfo(BaseModel):
+    name: str = Field(..., min_length=1, max_length=120)
+    age_or_dob: str = Field(default="", max_length=40)
+    gender: Literal["male", "female"] = "female"
+    living_status: Literal["living", "deceased"] = "living"
+    notes: str = Field(default="", max_length=250)
+
+
+class MCPCardCreate(BaseModel):
+    centre_id: int
+    child_id: int | None = None
+    mother_name: str = Field(..., min_length=2, max_length=150)
+    mother_age: int = Field(default=24, ge=15, le=55)
+    mother_phone: str = Field(..., min_length=8, max_length=30)
+    blood_group: str = Field(default="O+", max_length=16)
+    mother_height_cm: float | None = Field(default=None, ge=100.0, le=220.0)
+    pre_pregnancy_weight_kg: float | None = Field(default=None, ge=25.0, le=180.0)
+    lmp_date: date
+    edd_date: date | None = None
+    gravida: int = Field(default=1, ge=1, le=20)
+    parity: int = Field(default=0, ge=0, le=20)
+    miscarriages: int = Field(default=0, ge=0, le=20)
+    previous_children_count: int = Field(default=0, ge=0, le=10)
+    previous_children: list[PreviousChildInfo] = Field(default_factory=list)
+    pregnancy_status: Literal["pregnant", "delivered", "postnatal"] = "pregnant"
+    high_risk_notes: str = Field(default="", max_length=1000)
+    has_low_hemoglobin: bool = False
+    has_bone_problem: bool = False
+    iron_medication_provided: bool = False
+    calcium_medication_provided: bool = False
+    breastfed_within_1hr: bool = False
+    exclusive_breastfeeding_months: int = Field(default=0, ge=0, le=24)
+    complementary_feeding_started: bool = False
+    vitamin_a_doses_given: int = Field(default=0, ge=0, le=9)
+    ifa_syrup_active: bool = False
+    nutrition_notes: str = Field(default="", max_length=1000)
+
+
+class MotherMCPCardUpdate(BaseModel):
+    child_id: int | None = None
+    mother_name: str | None = Field(default=None, min_length=2, max_length=150)
+    mother_age: int | None = Field(default=None, ge=15, le=55)
+    mother_phone: str | None = None
+    blood_group: str | None = None
+    mother_height_cm: float | None = Field(default=None, ge=100.0, le=220.0)
+    pre_pregnancy_weight_kg: float | None = Field(default=None, ge=25.0, le=180.0)
+    lmp_date: date | None = None
+    edd_date: date | None = None
+    gravida: int | None = Field(default=None, ge=1, le=20)
+    parity: int | None = Field(default=None, ge=0, le=20)
+    miscarriages: int | None = Field(default=None, ge=0, le=20)
+    previous_children_count: int | None = Field(default=None, ge=0, le=10)
+    previous_children: list[PreviousChildInfo] | None = None
+    pregnancy_status: Literal["pregnant", "delivered", "postnatal"] | None = None
+    high_risk_notes: str | None = None
+    has_low_hemoglobin: bool | None = None
+    has_bone_problem: bool | None = None
+    iron_medication_provided: bool | None = None
+    calcium_medication_provided: bool | None = None
+    breastfed_within_1hr: bool | None = None
+    exclusive_breastfeeding_months: int | None = Field(default=None, ge=0, le=24)
+    complementary_feeding_started: bool | None = None
+    vitamin_a_doses_given: int | None = Field(default=None, ge=0, le=9)
+    ifa_syrup_active: bool | None = None
+    nutrition_notes: str | None = None
+
+
+class MaternalBloodTestCreate(BaseModel):
+    test_date: date
+    trimester: int = Field(default=1, ge=1, le=3)
+    bp_systolic: int = Field(..., ge=60, le=250)
+    bp_diastolic: int = Field(..., ge=40, le=160)
+    glucose_test_type: Literal["2hr_ogtt_75g", "fasting", "random"] = "2hr_ogtt_75g"
+    blood_glucose_mg_dl: float = Field(..., ge=30.0, le=600.0)
+    urine_albumin: Literal["negative", "trace", "1+", "2+", "3+", "4+"] = "negative"
+    urine_sugar: Literal["negative", "trace", "1+", "2+", "3+"] = "negative"
+    notes: str = Field(default="", max_length=1000)
+
+
+class VaccinationUpdate(BaseModel):
+    status: Literal["due", "given", "overdue", "missed"]
+    given_date: date | None = None
+    batch_number: str = Field(default="", max_length=60)
+    notes: str = Field(default="", max_length=500)
+
+
+class VaccinationCreate(BaseModel):
+    beneficiary_type: Literal["mother", "child"]
+    vaccine_code: str = Field(..., min_length=2, max_length=40)
+    vaccine_name: str = Field(..., min_length=2, max_length=120)
+    protects_against: str = Field(default="", max_length=220)
+    age_milestone: str = Field(default="At Birth", max_length=80)
+    is_major: bool = False
+    due_date: date | None = None
+    given_date: date | None = None
+    status: Literal["due", "given", "overdue", "missed"] = "due"
+    batch_number: str = Field(default="", max_length=60)
+    notes: str = Field(default="", max_length=500)
+class MCPCardUpdate(BaseModel):
+    mcp_card_number: str | None = Field(default=None, min_length=3, max_length=40)
+    mother_name: str = Field(..., min_length=2, max_length=160)
+    mother_age_years: int | None = Field(default=None, ge=15, le=55)
+    mother_blood_group: str = Field(default="", max_length=12)
+    mother_phone: str = Field(default="", max_length=30)
+    antenatal_visits_count: int = Field(default=4, ge=0, le=20)
+    tt_immunization_status: str = Field(default="TT-1 & TT-2 Completed", max_length=60)
+    maternal_hb_g_dl: float | None = Field(default=None, ge=3.0, le=20.0)
+    ifa_tablets_received: int = Field(default=100, ge=0, le=360)
+    maternal_risk_notes: str = Field(default="", max_length=1000)
+    birth_weight_kg: float | None = Field(default=None, ge=0.5, le=6.5)
+    birth_length_cm: float | None = Field(default=None, ge=25.0, le=65.0)
+    gestational_age_weeks: int | None = Field(default=None, ge=24, le=44)
+    delivery_type: Literal["normal", "cesarean", "assisted"] = "normal"
+    place_of_birth: str = Field(default="", max_length=160)
+    cry_at_birth: Literal["immediate", "delayed", "resuscitation_needed"] = "immediate"
+    early_breastfeeding_initiated: bool = True
+    counselling_notes: str = Field(default="", max_length=1500)
+
+
+class MCPVaccinationCreate(BaseModel):
+    vaccine_name: str = Field(..., min_length=2, max_length=80)
+    dose_label: str = Field(default="", max_length=60)
+    due_date: date | None = None
+    administered_date: date | None = None
+    status: Literal["completed", "due", "missed"] = "completed"
+    batch_number: str = Field(default="", max_length=60)
+    administered_by: str = Field(default="", max_length=120)
+    notes: str = Field(default="", max_length=500)
+
+
+class MCPVaccinationUpdate(BaseModel):
+    administered_date: date | None = None
+    status: Literal["completed", "due", "missed"] | None = None
+    batch_number: str | None = Field(default=None, max_length=60)
+    administered_by: str | None = Field(default=None, max_length=120)
+    notes: str | None = Field(default=None, max_length=500)
+
+
+class MCPHealthCheckupCreate(BaseModel):
+    checkup_date: date
+    visit_type: Literal["postnatal", "routine_awc", "rbsk_screening", "phc_referral"] = "routine_awc"
+    temperature_c: float | None = Field(default=None, ge=33.0, le=42.5)
+    findings: str = Field(..., min_length=3, max_length=1000)
+    counselling_given: str = Field(default="", max_length=1000)
+    vitamin_a_given: bool = False
+    deworming_given: bool = False

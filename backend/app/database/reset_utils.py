@@ -14,20 +14,34 @@ from app.models.models import (
     GrowthMeasurement,
     Guardian,
     Institution,
+    MaternalBloodTest,
+    MCPCard,
+    MCPCardRecord,
+    MCPDocument,
+    MCPHealthCheckup,
+    MCPVaccination,
     Notification,
     NutritionAssessment,
     Role,
     SyncQueueRecord,
     User,
+    VaccinationRecord,
 )
 
 
 def reset_and_reseed_database(db: Session) -> dict[str, int]:
     """Clear transactional and demo tables and re-seed clean hackathon demo records."""
     for model in (
+        MCPDocument,
+        MCPHealthCheckup,
+        MCPVaccination,
+        MCPCardRecord,
         SyncQueueRecord,
         ActivityLog,
         Notification,
+        VaccinationRecord,
+        MaternalBloodTest,
+        MCPCard,
         FollowUp,
         Alert,
         AnemiaScreening,

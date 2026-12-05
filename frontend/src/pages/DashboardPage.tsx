@@ -6,10 +6,14 @@ import {
   ArrowRight,
   BookHeart,
   CalendarClock,
+  CalendarDays,
   CheckCircle2,
   ClipboardCheck,
   Clock,
+  HeartPulse,
   Plus,
+  Stethoscope,
+  Syringe,
   Users,
 } from "lucide-react";
 import {
@@ -42,6 +46,10 @@ interface DashboardResponse {
     nutrition_assessments_completed: number;
     pending_assessments: number;
     follow_ups_due: number;
+    mcp_cards_count?: number;
+    vaccines_given_count?: number;
+    vaccines_due_or_overdue_count?: number;
+    maternal_blood_flags_count?: number;
   };
   charts: {
     monthly_growth_activity: Array<{ month: string; measurements: number; flagged: number }>;
@@ -203,6 +211,10 @@ export function DashboardPage() {
           <p className="mt-0.5 text-sm text-slate-600">{t("dash.subtitle")}</p>
         </div>
         <div className="flex flex-wrap gap-2">
+          <Button variant="outline" size="sm" onClick={() => navigate("/app/mcp-card")}>
+            <Syringe className="h-4 w-4 text-[#0D9488]" />
+            MCP Card &amp; Vaccines
+          </Button>
           <Button variant="outline" size="sm" onClick={() => navigate("/app/growth")}>
             <Activity className="h-4 w-4 text-[#0D9488]" />
             {t("btn.recordGrowth")}
@@ -234,6 +246,90 @@ export function DashboardPage() {
           );
         })}
       </div>
+
+      {/* Mother & Child Protection (MCP) Card & Immunizations Summary */}
+      <Card className="border-teal-200/80 bg-gradient-to-r from-teal-50/60 via-white to-sky-50/50 p-4">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div className="flex items-start gap-3">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-[#0D9488] text-white">
+              <HeartPulse className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-[#0F2942]">
+                Mother &amp; Child Protection (MCP) Card &amp; Birth Immunizations
+              </h2>
+              <p className="text-xs text-slate-600">
+                Tracks early pregnancy history, BP, Diabetes &amp; Urine tests, Iron &amp; Calcium medications, child nutrition, and core vaccines (BCG, Pentavalent, OPV, MR).
+              </p>
+            </div>
+          </div>
+          <div className="flex flex-wrap items-center gap-3">
+            <div className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-center">
+              <div className="text-[10px] text-slate-500">MCP Cards</div>
+              <div className="text-sm font-extrabold text-[#0F2942]">{kpis.mcp_cards_count ?? 0}</div>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-center">
+              <div className="text-[10px] text-slate-500">Vaccines Given</div>
+              <div className="text-sm font-extrabold text-emerald-700">{kpis.vaccines_given_count ?? 0}</div>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-center">
+              <div className="text-[10px] text-slate-500">Due / Overdue</div>
+              <div className="text-sm font-extrabold text-amber-700">{kpis.vaccines_due_or_overdue_count ?? 0}</div>
+            </div>
+            <div className="rounded-lg border border-slate-200 bg-white px-3 py-1.5 text-center">
+              <div className="text-[10px] text-slate-500">BP / Diabetes Flags</div>
+              <div className="text-sm font-extrabold text-rose-700">{kpis.maternal_blood_flags_count ?? 0}</div>
+            </div>
+            <Button size="sm" onClick={() => navigate("/app/mcp-card")}>
+              Open MCP Cards
+              <ArrowRight className="h-3.5 w-3.5" />
+            </Button>
+          </div>
+        </div>
+      </Card>
+
+      {/* Government Doctor Visits (Twice a Week) */}
+      <Card className="border-sky-200/80 p-5">
+        <div className="flex items-start justify-between gap-3">
+          <div className="flex items-center gap-2.5">
+            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0284C7]">
+              <Stethoscope className="h-5 w-5" />
+            </div>
+            <div>
+              <h2 className="text-sm font-bold text-[#0F2942]">
+                Government Doctor Visits (Twice a Week)
+              </h2>
+              <p className="text-xs text-slate-500">
+                Two dedicated clinic visits per week — one for mothers and one for children.
+              </p>
+            </div>
+          </div>
+          <StatusBadge tone="sky">2x / Week</StatusBadge>
+        </div>
+
+        <div className="mt-4 grid gap-3 sm:grid-cols-2">
+          <div className="rounded-xl border border-sky-200 bg-sky-50/50 p-3 text-xs">
+            <div className="flex items-center gap-1.5 font-bold text-[#0F2942]">
+              <CalendarDays className="h-4 w-4 text-[#0284C7]" />
+              Visit 1: Mother Care Day
+            </div>
+            <p className="mt-1 font-semibold text-[#0284C7]">Every Tuesday • 10:00 AM – 2:00 PM</p>
+            <p className="mt-1 text-slate-600">
+              Antenatal BP &amp; Diabetes checks, Iron &amp; Calcium medications (for low Hb / bone issues), and Td vaccines.
+            </p>
+          </div>
+          <div className="rounded-xl border border-teal-200 bg-teal-50/50 p-3 text-xs">
+            <div className="flex items-center gap-1.5 font-bold text-[#0F2942]">
+              <CalendarDays className="h-4 w-4 text-[#0D9488]" />
+              Visit 2: Child Care Day
+            </div>
+            <p className="mt-1 font-semibold text-[#0D9488]">Every Friday • 10:00 AM – 2:00 PM</p>
+            <p className="mt-1 text-slate-600">
+              BCG, Pentavalent, OPV &amp; MR vaccinations, growth monitoring, and child nutrition checkups.
+            </p>
+          </div>
+        </div>
+      </Card>
 
       {/* Priority Attention Section */}
       <Card className="overflow-hidden border-rose-200/80">
