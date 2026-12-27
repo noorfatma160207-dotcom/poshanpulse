@@ -3,7 +3,7 @@ import { useSearchParams } from "react-router-dom";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useForm } from "react-hook-form";
 import { z } from "zod";
-import { Activity, AlertTriangle, CheckCircle2, Info, Scale } from "lucide-react";
+import { Activity, AlertTriangle, CheckCircle2, Download, Info, Scale } from "lucide-react";
 import {
   CartesianGrid,
   Legend,
@@ -605,17 +605,48 @@ export function GrowthMonitoringPage() {
                   All previous records are preserved in chronological order (stored in cm).
                 </p>
               </div>
-              {analysis?.velocity && (
-                <StatusBadge tone={analysis.velocity.height_change_cm > 0 ? "mint" : "amber"}>
-                  Overall Trend:{" "}
-                  {analysis.velocity.height_change_cm > 0
-                    ? `↑ +${analysis.velocity.height_change_cm} cm`
-                    : analysis.velocity.height_change_cm === 0
-                      ? "No change"
-                      : `${analysis.velocity.height_change_cm} cm`}{" "}
-                  over {analysis.velocity.months_between}m
-                </StatusBadge>
-              )}
+              <div className="flex flex-wrap items-center gap-2">
+                {analysis?.velocity && (
+                  <StatusBadge tone={analysis.velocity.height_change_cm > 0 ? "mint" : "amber"}>
+                    Overall Trend:{" "}
+                    {analysis.velocity.height_change_cm > 0
+                      ? `↑ +${analysis.velocity.height_change_cm} cm`
+                      : analysis.velocity.height_change_cm === 0
+                        ? "No change"
+                        : `${analysis.velocity.height_change_cm} cm`}{" "}
+                    over {analysis.velocity.months_between}m
+                  </StatusBadge>
+                )}
+                {heightHistoryWithDelta.length > 0 && analysis && (
+                  <Button
+                    size="sm"
+                    variant="outline"
+                    onClick={() => {
+                      const headers = ["Date", "Age (mo)", "Height (cm)", "Height Growth (cm)", "Weight (kg)", "WAZ", "HAZ", "Status"];
+                      const rows = heightHistoryWithDelta.map((m) => [
+                        m.measurement_date,
+                        m.age_months,
+                        m.height_cm,
+                        m.height_delta ?? "",
+                        m.weight_kg,
+                        m.assessment?.waz ?? "",
+                        m.assessment?.haz ?? "",
+                        m.assessment?.overall_status ?? "",
+                      ]);
+                      const csv = [headers.join(","), ...rows.map((r) => r.join(","))].join("\n");
+                      const blob = new Blob([csv], { type: "text/csv;charset=utf-8;" });
+                      const url = URL.createObjectURL(blob);
+                      const a = document.createElement("a");
+                      a.href = url;
+                      a.download = `${analysis.child_uid}_growth_history.csv`;
+                      a.click();
+                      URL.revokeObjectURL(url);
+                    }}
+                  >
+                    <Download className="h-3.5 w-3.5" /> Export CSV
+                  </Button>
+                )}
+              </div>
             </div>
 
             {savedComparison && (

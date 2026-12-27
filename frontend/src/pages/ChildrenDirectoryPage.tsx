@@ -412,16 +412,38 @@ export function ChildrenDirectoryPage() {
                       </StatusBadge>
                     </td>
                     <td className="px-4 py-3 text-right">
-                      <Button
-                        size="sm"
-                        variant="outline"
-                        onClick={(e) => {
-                          e.stopPropagation();
-                          navigate(`/app/children/${child.id}`);
-                        }}
-                      >
-                        Open
-                      </Button>
+                      <div className="inline-flex items-center justify-end gap-1.5">
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/app/children/${child.id}?tab=mcp`);
+                          }}
+                        >
+                          MCP Card
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="ghost"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/app/growth?childId=${child.id}`);
+                          }}
+                        >
+                          Growth
+                        </Button>
+                        <Button
+                          size="sm"
+                          variant="outline"
+                          onClick={(e) => {
+                            e.stopPropagation();
+                            navigate(`/app/children/${child.id}`);
+                          }}
+                        >
+                          Open
+                        </Button>
+                      </div>
                     </td>
                   </tr>
                 ))}

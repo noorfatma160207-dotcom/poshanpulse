@@ -288,48 +288,111 @@ export function DashboardPage() {
         </div>
       </Card>
 
-      {/* Government Doctor Visits (Twice a Week) */}
-      <Card className="border-sky-200/80 p-5">
-        <div className="flex items-start justify-between gap-3">
-          <div className="flex items-center gap-2.5">
-            <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0284C7]">
-              <Stethoscope className="h-5 w-5" />
+      {/* Government Doctor Visits (Twice a Week) & Anonymous Donations */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        {/* Twice-a-week Government Doctor Schedule */}
+        <Card className="border-sky-200/80 p-5">
+          <div className="flex items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-sky-50 text-[#0284C7]">
+                <Stethoscope className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-sm font-bold text-[#0F2942]">
+                  Government Doctor Visits (Twice a Week)
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Two dedicated clinic visits per week — one for mothers and one for children.
+                </p>
+              </div>
             </div>
-            <div>
-              <h2 className="text-sm font-bold text-[#0F2942]">
-                Government Doctor Visits (Twice a Week)
-              </h2>
-              <p className="text-xs text-slate-500">
-                Two dedicated clinic visits per week — one for mothers and one for children.
+            <StatusBadge tone="sky">2x / Week</StatusBadge>
+          </div>
+
+          <div className="mt-4 grid gap-3 sm:grid-cols-2">
+            <div className="rounded-xl border border-sky-200 bg-sky-50/50 p-3 text-xs">
+              <div className="flex items-center gap-1.5 font-bold text-[#0F2942]">
+                <CalendarDays className="h-4 w-4 text-[#0284C7]" />
+                Visit 1: Mother Care Day
+              </div>
+              <p className="mt-1 font-semibold text-[#0284C7]">Every Tuesday • 10:00 AM – 2:00 PM</p>
+              <p className="mt-1 text-slate-600">
+                Antenatal BP &amp; Diabetes checks, Iron &amp; Calcium medications (for low Hb / bone issues), and Td vaccines.
+              </p>
+            </div>
+            <div className="rounded-xl border border-teal-200 bg-teal-50/50 p-3 text-xs">
+              <div className="flex items-center gap-1.5 font-bold text-[#0F2942]">
+                <CalendarDays className="h-4 w-4 text-[#0D9488]" />
+                Visit 2: Child Care Day
+              </div>
+              <p className="mt-1 font-semibold text-[#0D9488]">Every Friday • 10:00 AM – 2:00 PM</p>
+              <p className="mt-1 text-slate-600">
+                BCG, Pentavalent, OPV &amp; MR vaccinations, growth monitoring, and child nutrition checkups.
               </p>
             </div>
           </div>
-          <StatusBadge tone="sky">2x / Week</StatusBadge>
-        </div>
+        </Card>
 
-        <div className="mt-4 grid gap-3 sm:grid-cols-2">
-          <div className="rounded-xl border border-sky-200 bg-sky-50/50 p-3 text-xs">
-            <div className="flex items-center gap-1.5 font-bold text-[#0F2942]">
-              <CalendarDays className="h-4 w-4 text-[#0284C7]" />
-              Visit 1: Mother Care Day
+        {/* Frontline Action Hub & Clinic Readiness */}
+        <Card className="border-teal-200/80 p-5">
+          <div className="flex flex-wrap items-start justify-between gap-3">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-10 w-10 shrink-0 items-center justify-center rounded-xl bg-teal-50 text-[#0D9488]">
+                <ClipboardCheck className="h-5 w-5" />
+              </div>
+              <div>
+                <h2 className="text-sm font-bold text-[#0F2942]">
+                  Frontline Action Hub &amp; Clinic Readiness
+                </h2>
+                <p className="text-xs text-slate-500">
+                  Quick workflows for Anganwadi workers, school staff, and visiting RBSK/PHC doctors.
+                </p>
+              </div>
             </div>
-            <p className="mt-1 font-semibold text-[#0284C7]">Every Tuesday • 10:00 AM – 2:00 PM</p>
-            <p className="mt-1 text-slate-600">
-              Antenatal BP &amp; Diabetes checks, Iron &amp; Calcium medications (for low Hb / bone issues), and Td vaccines.
-            </p>
+            <StatusBadge tone="teal">Live Queue</StatusBadge>
           </div>
-          <div className="rounded-xl border border-teal-200 bg-teal-50/50 p-3 text-xs">
-            <div className="flex items-center gap-1.5 font-bold text-[#0F2942]">
-              <CalendarDays className="h-4 w-4 text-[#0D9488]" />
-              Visit 2: Child Care Day
+
+          <div className="mt-4 grid grid-cols-3 gap-2.5 text-center">
+            <div className="rounded-xl border border-amber-200 bg-amber-50/50 p-2.5">
+              <div className="text-[10px] font-semibold uppercase text-slate-500">Due Vaccines</div>
+              <div className="mt-0.5 text-lg font-extrabold tabular-nums text-amber-700">
+                {kpis.vaccines_due_or_overdue_count ?? 0}
+              </div>
             </div>
-            <p className="mt-1 font-semibold text-[#0D9488]">Every Friday • 10:00 AM – 2:00 PM</p>
-            <p className="mt-1 text-slate-600">
-              BCG, Pentavalent, OPV &amp; MR vaccinations, growth monitoring, and child nutrition checkups.
-            </p>
+            <div className="rounded-xl border border-rose-200 bg-rose-50/50 p-2.5">
+              <div className="text-[10px] font-semibold uppercase text-slate-500">Follow-ups Due</div>
+              <div className="mt-0.5 text-lg font-extrabold tabular-nums text-rose-700">
+                {kpis.follow_ups_due}
+              </div>
+            </div>
+            <div className="rounded-xl border border-sky-200 bg-sky-50/50 p-2.5">
+              <div className="text-[10px] font-semibold uppercase text-slate-500">Pending Assess.</div>
+              <div className="mt-0.5 text-lg font-extrabold tabular-nums text-[#0284C7]">
+                {kpis.pending_assessments}
+              </div>
+            </div>
           </div>
-        </div>
-      </Card>
+
+          <div className="mt-4 grid grid-cols-2 gap-2">
+            <Button size="sm" variant="outline" onClick={() => navigate("/app/children")}>
+              <Plus className="h-3.5 w-3.5 text-[#0D9488]" />
+              {t("btn.registerChild")}
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => navigate("/app/growth")}>
+              <Activity className="h-3.5 w-3.5 text-[#0284C7]" />
+              {t("btn.recordGrowth")}
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => navigate("/app/nutrition")}>
+              <BookHeart className="h-3.5 w-3.5 text-emerald-600" />
+              Odisha Meal Plan
+            </Button>
+            <Button size="sm" variant="outline" onClick={() => navigate("/app/alerts")}>
+              <CalendarClock className="h-3.5 w-3.5 text-amber-600" />
+              {t("btn.createFollowup")}
+            </Button>
+          </div>
+        </Card>
+      </div>
 
       {/* Priority Attention Section */}
       <Card className="overflow-hidden border-rose-200/80">
